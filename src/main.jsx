@@ -41,17 +41,24 @@ const usAddresses=[
 const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toISOString().slice(0,10)};
 function rnd(n){let s=''; for(let i=0;i<n;i++) s+=Math.floor(Math.random()*10); return s}
 function nextTrack(c){const key='usedTracks_v3'; const used=JSON.parse(localStorage.getItem(key)||'[]'); let t=''; let tries=0; do{ const rest=c.len-c.prefix.length; t=c.prefix + rnd(Math.max(0,rest)); tries++; }while(used.includes(t)&&tries<1000); used.push(t); localStorage.setItem(key, JSON.stringify(used.slice(-5000))); return t;}
-function niceDate(v){const d=new Date(v||yesterday()); return d.toLocaleDateString('tr-TR');}
+function niceDate(v, locale='tr-TR'){const d=new Date((v||yesterday())+'T12:00:00'); return d.toLocaleDateString(locale);}
 function Barcode({value, className='', height=48, width=1.85}){ const ref=useRef(null); useEffect(()=>{if(ref.current) JsBarcode(ref.current, value, {format:'CODE128', displayValue:true, fontSize:13, height, width, margin:0, textMargin:3});},[value,height,width]); return <svg className={'barcode '+className} ref={ref}/> }
 function QR({value}){ const [src,setSrc]=useState(''); useEffect(()=>{QRCode.toDataURL(value,{margin:0,width:112,errorCorrectionLevel:'M'}).then(setSrc)},[value]); return <img className="qr" src={src}/> }
 function Logo({c, big=false}){return c.logo?<img className={big?'logo big':'logo'} src={A+c.logo}/>:<div className="noLogo"/>}
 function App(){
- const [region,setRegion]=useState('TR'); const carriers=region==='TR'?trCarriers:usCarriers; const [carrier,setCarrier]=useState(Object.keys(carriers)[0]);
- useEffect(()=>{setCarrier(Object.keys(region==='TR'?trCarriers:usCarriers)[0])},[region]);
- const c=carriers[carrier];
+ const [region,setRegion]=useState('TR');
+ const carriers=region==='TR'?trCarriers:usCarriers;
+ const [carrier,setCarrier]=useState('trendyol');
+ const activeCarrierKey=carriers[carrier]?carrier:Object.keys(carriers)[0];
+ const c=carriers[activeCarrierKey];
+ useEffect(()=>{
+  const first=Object.keys(region==='TR'?trCarriers:usCarriers)[0];
+  setCarrier(first);
+  setForm(f=>({...f,addressChoice:'0',manualAddress:'',district:region==='TR'?f.district:''}));
+ },[region]);
  const [form,setForm]=useState({sender:'', recipient:'', customer:'', addressChoice:'0', manualAddress:'', date:'', kg:'', district:'', products:''});
  const [track,setTrack]=useState(()=>nextTrack(trCarriers.trendyol));
- useEffect(()=>{setTrack(nextTrack(c))},[carrier,region]);
+ useEffect(()=>{if(c) setTrack(nextTrack(c))},[activeCarrierKey,region]);
  const data=useMemo(()=>{
   const sender=form.sender.trim()||c.defaultSender; const recipient=form.recipient.trim();
   const addrs=region==='TR'?trAddresses:usAddresses; let addr=form.addressChoice==='2'||(region==='US'&&form.addressChoice==='1')?form.manualAddress:addrs[Number(form.addressChoice)];
@@ -65,16 +72,16 @@ function App(){
   <div className="app"><aside className="panel">
    <h1>Kargo Etiketi Pro</h1><p className="muted">10×10 termal etiket, oxunaqlı barkod və QR generatoru.</p>
    <div className="seg"><button className={region==='TR'?'on':''} onClick={()=>setRegion('TR')}>Türkiye</button><button className={region==='US'?'on':''} onClick={()=>setRegion('US')}>America</button></div>
-   <label>Kargo şirketi<select value={carrier} onChange={e=>setCarrier(e.target.value)}>{Object.entries(carriers).map(([k,v])=><option key={k} value={k}>{v.name}</option>)}</select></label>
+   <label>{region==='TR'?'Kargo şirketi':'Carrier'}<select value={activeCarrierKey} onChange={e=>setCarrier(e.target.value)}>{Object.entries(carriers).map(([k,v])=><option key={k} value={k}>{v.name}</option>)}</select></label>
    <label>{region==='TR'?'Gönderici':'Sender'}<input value={form.sender} onChange={e=>update('sender',e.target.value)} placeholder={c.defaultSender}/></label>
    <label>{region==='TR'?'Alıcı adı *':'Recipient *'}<input required value={form.recipient} onChange={e=>update('recipient',e.target.value)} placeholder={region==='TR'?'Alıcı adı soyadı':'Recipient name'}/></label>
    <label>{region==='TR'?'Müşteri kodu':'Customer code'}<input value={form.customer} onChange={e=>update('customer',e.target.value)} placeholder="FLX123456"/></label>
    <label>{region==='TR'?'Alıcı adresi':'Address'}<select value={form.addressChoice} onChange={e=>update('addressChoice',e.target.value)}>{(region==='TR'?trAddresses:usAddresses).map((a,i)=><option value={i} key={a}>{a}</option>)}</select></label>
    {((region==='TR'&&form.addressChoice==='2')||(region==='US'&&form.addressChoice==='1'))&&<label>{region==='TR'?'Manuel adres':'Manual address'}<textarea value={form.manualAddress} onChange={e=>update('manualAddress',e.target.value)}/></label>}
-   <div className="grid2"><label>{region==='TR'?'Tarih':'Date'}<input type="date" value={form.date} onChange={e=>update('date',e.target.value)}/></label><label>Kg/Desi<input value={form.kg} onChange={e=>update('kg',e.target.value)} placeholder="1"/></label></div>
+   <div className="grid2"><label>{region==='TR'?'Tarih':'Date'}<input type="date" value={form.date} onChange={e=>update('date',e.target.value)}/></label><label>{region==='TR'?'Kg/Desi':'Weight (lb)'}<input value={form.kg} onChange={e=>update('kg',e.target.value)} placeholder="1"/></label></div>
    <label>{region==='TR'?'Mahalle':'Area'}<input value={form.district} onChange={e=>update('district',e.target.value)} placeholder="KÜÇÜKÇEKMECE"/></label>
    {region==='TR'&&<label>Ürünler <small>(kısa ürün notu aynı etiketin altında görünür)</small><textarea rows="4" value={form.products} onChange={e=>update('products',e.target.value)} placeholder="1. Ürün adı / adet / renk..."/></label>}
-   <div className="actions"><button onClick={()=>setTrack(nextTrack(c))}>Yeni takip kodu</button><button onClick={()=>window.print()}>Print et</button><button onClick={exportPdf}>PDF</button></div>
+   <div className="actions"><button onClick={()=>setTrack(nextTrack(c))}>{region==='TR'?'Yeni takip kodu':'New tracking'}</button><button onClick={()=>window.print()}>{region==='TR'?'Print et':'Print'}</button><button onClick={exportPdf}>PDF</button></div>
   </aside><main className="preview"><div ref={labelRef}><Label region={region} c={c} d={data}/></div></main></div>
  </>
 }
@@ -87,7 +94,13 @@ function T4({c,d}){return <><header><Logo c={c}/><div><h2>{c.name}</h2><p>KARGO 
 function T5({c,d}){return <><header className="center"><Logo c={c} big/><h2>{c.name}</h2></header><div className="twobox"><div><b>Gönderici</b><p>{d.sender}</p></div><div><b>Alıcı</b><p>{d.recipient}<br/>{d.address}</p></div></div><Barcode value={d.track} height={68}/><div className="codeLine spaced">{d.track}</div><div className="district small">{d.district}</div></>}
 function T6({c,d}){return <><div className="marketHead">Kargo şirketinin dikkatine, bu bir trendyol.com gönderisidir.</div><Logo c={c} big/><div className="trendyGrid"><div className="card"><h3>Alıcı Bilgileri</h3><p><b>Ad Soyad</b>: {d.recipient}</p><p><b>Adres</b>: {d.address}</p></div><div className="card barkodCard"><h3>Kargo Barkodu</h3><Barcode value={d.track} height={58} width={1.35}/></div></div>{d.products.trim()&&<div className="inlineProducts"><b>Ürün Bilgileri</b>{d.products.split('\n').filter(Boolean).slice(0,3).map((p,i)=><p key={i}>{i+1}. {p}</p>)}</div>}<div className="district trendyDistrict">{d.district}</div><div className="foot">Sipariş No: {rnd(10)} • Kg/Desi: {d.kg} • {niceDate(d.date)}</div></>}
 function T7({c,d}){return <><header><Logo c={c}/><div><h2>{c.name}</h2><p>{niceDate(d.date)} / STANDART</p></div></header><div className="box"><Row title="GÖN.">{d.sender}</Row><Row title="ALICI">{d.recipient}<br/>{d.address}</Row></div><Barcode value={d.track} className="wideBar megaBar" height={78} width={1.45}/><div className="district">{d.district}</div></>}
-function USLabel({c,d}){return <div className={`label us ${c.tpl}`}><header><Logo c={c}/><div><h2>{c.name} SHIPPING LABEL</h2><p>Date: {niceDate(d.date)} • Weight: {d.kg} lb</p></div></header><div className="usBoxes"><div><b>FROM</b><p>{d.sender}</p></div><div><b>SHIP TO</b><p>{d.recipient}<br/>{d.address}</p></div></div><div className="service">TRACKING #: {d.track}</div><Barcode value={d.track} height={64}/><div className="usBottom"><QR value={d.track}/><div><b>Service</b><br/>Ground / Standard Delivery<br/><b>Reference</b><br/>{d.customer||'AMZ-'+rnd(6)}</div></div></div>}
+function USHeader({c,d,compact=false}){return <header className={compact?'usHead compact':'usHead'}><Logo c={c}/><div><h2>{c.name}</h2><p>SHIPPING LABEL · {niceDate(d.date,'en-US')} · {d.kg} LB</p></div></header>}
+function USAddress({d}){return <div className="usAddr"><div className="from"><b>FROM</b><p>{d.sender}</p></div><div className="to"><b>SHIP TO</b><p>{d.recipient}<br/>{d.address}</p></div></div>}
+function USDHL({c,d}){return <div className="label us us1"><USHeader c={c} d={d}/><USAddress d={d}/><div className="usServiceRow"><b>EXPRESS / GROUND</b><span>{d.track}</span></div><Barcode value={d.track} className="usMainBar" height={84} width={1.55}/><div className="usFooter"><QR value={d.track}/><div><b>TRACKING NUMBER</b><strong>{d.track}</strong><small>Reference: {d.customer||'AMZ-'+rnd(6)}</small></div></div></div>}
+function USUPS({c,d}){return <div className="label us us2"><USHeader c={c} d={d} compact/><div className="upsService">UPS GROUND</div><USAddress d={d}/><Barcode value={d.track} className="usMainBar upsBar" height={92} width={1.5}/><div className="usTrackBig">{d.track}</div><div className="usFooter upsFoot"><div><b>PACKAGE</b><small>1 of 1 · {d.kg} LB</small></div><QR value={d.track}/></div></div>}
+function USFedex({c,d}){return <div className="label us us3"><div className="wordmark">FEDEX</div><div className="fedexMeta"><b>GROUND</b><span>{niceDate(d.date,'en-US')}</span><span>{d.kg} LB</span></div><USAddress d={d}/><div className="routeCode">H 771 01</div><Barcode value={d.track} className="usMainBar fedexBar" height={96} width={1.5}/><div className="usTrackBig">{d.track}</div><div className="usFooter"><QR value={d.track}/><small>REF {d.customer||'AMZ-'+rnd(6)}</small></div></div>}
+function USPS({c,d}){return <div className="label us us4"><div className="wordmark uspsWord">USPS</div><div className="uspsService">USPS GROUND ADVANTAGE™</div><USAddress d={d}/><div className="uspsTrackTitle">USPS TRACKING #</div><Barcode value={d.track} className="usMainBar uspsBar" height={88} width={1.28}/><div className="usTrackBig smallTrack">{d.track}</div><div className="usFooter"><QR value={d.track}/><div><b>SHIP DATE</b><small>{niceDate(d.date,'en-US')}</small></div><div><b>WEIGHT</b><small>{d.kg} LB</small></div></div></div>}
+function USLabel({c,d}){if(c.tpl==='us1')return <USDHL c={c} d={d}/>;if(c.tpl==='us2')return <USUPS c={c} d={d}/>;if(c.tpl==='us3')return <USFedex c={c} d={d}/>;return <USPS c={c} d={d}/>}
 function ProductPage({d,c}){return <div className="label productPage"><header><Logo c={c}/><h2>ÜRÜN BİLGİLERİ</h2></header><div className="productBox">{d.products.split('\n').filter(Boolean).map((p,i)=><p key={i}><b>{i+1}.</b> {p}</p>)}</div><Barcode value={d.track} height={42}/></div>}
 
 createRoot(document.getElementById('root')).render(<App/>);
