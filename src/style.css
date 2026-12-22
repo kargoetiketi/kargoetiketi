@@ -44,3 +44,18 @@
 /* Center the actual SVG drawing within the existing carrier barcode spaces. */
 .t1 .barcode,.t2 .barcode,.t4 .barcode,.t7 .barcode{left:50%;right:auto;transform:translateX(-50%);margin-left:0;margin-right:0}
 .usMainBar{width:100%!important;max-width:93mm!important}
+
+/* CARGO X: new self-contained Turkish 100 x 100 mm template. */
+.t8{padding:0;display:grid;grid-template-rows:21mm 8mm 36mm 24mm minmax(0,1fr);border:1.5px solid #111;border-radius:3mm;overflow:hidden}
+.t8 .cxHeader{display:flex;align-items:center;justify-content:space-between;gap:3mm;padding:1.5mm 4mm 1.5mm 7mm;border-bottom:1.6px solid #111;min-width:0}
+.t8 .cxLogoWrap{position:relative;width:54mm;height:14mm;overflow:hidden;flex:0 1 54mm}.t8 .cxLogoWrap img{width:100%;height:auto;display:block;position:absolute;left:0;top:50%;transform:translateY(-50%)}
+.t8 .cxHeader .qr{height:17mm;width:17mm;flex:none;image-rendering:pixelated;background:white}
+.t8 .cxPriority{display:flex;align-items:center;justify-content:center;text-align:center;font-size:17px;font-weight:900;letter-spacing:.7px;border-bottom:1.6px solid #111}
+.t8 .cxGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:20mm 8mm 8mm;padding:0 3mm;overflow:hidden;border-bottom:1.6px solid #111}
+.t8 .cxCell{min-width:0;padding:1.4mm 2mm;display:flex;flex-direction:column;justify-content:center;font-size:11px;line-height:1.12;overflow:hidden;border-bottom:1px solid #111;overflow-wrap:anywhere}
+.t8 .cxCell:not(.cxParty){padding:.8mm 2mm}.t8 .cxCell:not(.cxParty) b{margin-bottom:.5mm}.t8 .cxCell:nth-child(odd){border-right:1px solid #111}.t8 .cxCell:nth-last-child(-n+2){border-bottom:0}.t8 .cxCell b{font-size:9px;line-height:1.1;margin-bottom:1mm}.t8 .cxCell strong{font-size:10.5px}.t8 .cxParty{justify-content:flex-start}.t8 .cxParty span{font-size:9.5px;line-height:1.16;margin-top:.4mm}
+.t8 .cxBottom{display:grid;grid-template-columns:26mm minmax(0,1fr);gap:2mm;align-items:center;padding:1.7mm 3mm;border-bottom:1.6px solid #111;min-width:0;overflow:hidden}
+.t8 .cxMarks{display:flex;gap:1.5mm;align-items:center;justify-content:center}.t8 .cxMarks span{width:11mm;height:11mm;border:1px solid #111;display:grid;place-items:center;color:#111;flex:none}.t8 .cxMarks svg{width:9mm;height:9mm}.t8 .cxRecycle{font-size:29px;line-height:1;font-family:Arial,sans-serif}
+.t8 .cxTracking{min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5mm}.t8 .cxTracking b{font-size:10px;line-height:1.1}.t8 .cxBarcode{width:100%;max-width:100%;height:16.5mm;margin:0 auto}
+.t8 .cxFoot{display:flex;gap:.9mm;align-items:flex-start;padding:1.4mm 4mm;font-size:9px;line-height:1.15;overflow:hidden}.t8 .cxFoot b{white-space:nowrap;flex:none}.t8 .cxFoot span{min-width:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media print{.t8{padding:0;border:1.5px solid #111;border-radius:0}.t8 .cxHeader .qr{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
