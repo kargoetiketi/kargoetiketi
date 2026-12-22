@@ -36,12 +36,11 @@
 .uspsWord{font-size:30px;letter-spacing:1px}.uspsService{font-size:13px;font-weight:950;border:2px solid #111;padding:2mm;text-align:center;margin-bottom:2mm}.uspsTrackTitle{text-align:center;font-size:10px;font-weight:900;margin-top:2mm}.uspsBar{margin-top:1mm}.smallTrack{font-size:13px;letter-spacing:1px}.us4 .usFooter{justify-content:flex-start}.us4 .usFooter>div{margin-left:4mm}.us4 .usFooter small{font-weight:800;margin-top:1mm}
 @media print{.us{box-shadow:none!important}.usMainBar{width:93mm!important;max-width:93mm!important}}
 
-/* Trendyol: dedicated full-width barcode row, no horizontal clipping. */
-.t6 .marketHead{margin-bottom:1mm;padding:1.2mm}
-.t6 .logo.big{display:block;max-height:10mm;margin:0 0 1mm}
-.t6 .trendyGrid{grid-template-columns:minmax(0,1fr);grid-template-rows:17mm 25mm;gap:1.2mm}
-.t6 .card{min-width:0;min-height:0;padding:1.2mm}
-.t6 .card h3{font-size:10px;margin:0 0 .5mm;line-height:1.15}
-.t6 .barkodCard{display:flex;flex-direction:column;align-items:stretch;background:#fff}
-.t6 .barkodCard .barcode{width:100%;max-width:100%;height:auto;max-height:19mm;min-width:0;display:block;margin:0 auto;flex-shrink:0}
-.t6 .inlineProducts{margin-top:1.2mm}
+/* Keep Trendyol's original two-column design: only rebalance card widths. */
+.t6 .trendyGrid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:2mm}
+.t6 .card{min-width:0}
+.t6 .barkodCard{padding:2mm 1mm}
+.t6 .barkodCard .barcode{display:block;width:100%;max-width:100%;height:auto;min-width:0;margin:2mm auto 0}
+/* Center the actual SVG drawing within the existing carrier barcode spaces. */
+.t1 .barcode,.t2 .barcode,.t4 .barcode,.t7 .barcode{left:50%;right:auto;transform:translateX(-50%);margin-left:0;margin-right:0}
+.usMainBar{width:100%!important;max-width:93mm!important}
